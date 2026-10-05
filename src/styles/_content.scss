@@ -1,0 +1,171 @@
+// Rendered codelab markdown. The HTML comes from scripts/sync-codelabs.ts.
+
+.codelab-content {
+  > * + * { margin-block-start: 1.1em; }
+
+  h3 {
+    margin-block-start: 2em;
+    font-size: var(--step-1);
+  }
+  h4 { margin-block-start: 1.6em; }
+
+  strong { color: var(--fg); font-weight: 600; }
+
+  :not(pre) > code {
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--surface);
+    color: var(--fg);
+    font-size: 0.86em;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.4em;
+
+    > li {
+      position: relative;
+      padding-inline-start: 1.25em;
+
+      &::before {
+        content: '›';
+        position: absolute;
+        inset-inline-start: 0;
+        color: var(--accent);
+        font-family: var(--mono);
+      }
+    }
+  }
+
+  ul ul { margin-block-start: 0.4em; }
+
+  ol {
+    display: grid;
+    gap: 0.4em;
+    counter-reset: step;
+
+    > li {
+      position: relative;
+      padding-inline-start: 2.25em;
+      counter-increment: step;
+
+      &::before {
+        content: counter(step, decimal-leading-zero);
+        position: absolute;
+        inset-inline-start: 0;
+        color: var(--accent);
+        font-family: var(--mono);
+        font-size: 0.86em;
+        line-height: 1.95;
+      }
+    }
+  }
+
+  img {
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+
+  hr { border: 0; border-block-start: 1px dashed var(--line); }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  th, td {
+    padding: 0.4rem 0.6rem;
+    border-block-end: 1px solid var(--line);
+    text-align: start;
+  }
+  th { font-family: var(--mono); font-weight: 500; color: var(--fg); }
+
+  .btn { margin-block: 0.25em; }
+}
+
+// Code blocks: one surface, one border, three token colours. No rainbow theme.
+.code {
+  max-width: calc(100vw - 2 * var(--gutter));
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-elev);
+  overflow: hidden;
+
+  &__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.3rem 0.4rem 0.3rem 0.85rem;
+    border-block-end: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-mute);
+  }
+
+  &__copy {
+    padding: 0.1rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--fg-mute);
+    transition: color .18s ease, border-color .18s ease;
+
+    &:hover { color: var(--accent); border-color: var(--line); }
+    &[data-copied] { color: var(--string); }
+  }
+
+  pre {
+    margin: 0;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    tab-size: 2;
+  }
+
+  code { color: var(--fg); font-size: inherit; }
+}
+
+.hljs-comment,
+.hljs-quote,
+.hljs-meta { color: var(--comment); font-style: italic; }
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-built_in,
+.hljs-literal,
+.hljs-name,
+.hljs-tag { color: var(--keyword); }
+
+.hljs-string,
+.hljs-regexp,
+.hljs-attr,
+.hljs-attribute,
+.hljs-template-tag,
+.hljs-symbol { color: var(--string); }
+
+// Tips and warnings. A 2px rule on the leading edge carries the meaning.
+.callout {
+  display: block;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 2px solid var(--string);
+  border-radius: 2px;
+  background: var(--bg-elev);
+  font-size: 0.94em;
+
+  &--negative { border-inline-start-color: var(--accent); }
+
+  &__label {
+    display: block;
+    margin-block-end: 0.3rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    font-weight: 600;
+    color: var(--string);
+  }
+
+  &--negative &__label { color: var(--accent); }
+}

@@ -1,0 +1,106 @@
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  padding-block-start: env(safe-area-inset-top);
+  border-block-end: 1px solid var(--line);
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.5rem;
+  }
+
+  &__toggle {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-inline-end: -0.5rem;
+
+    @media (min-width: 36rem) { display: none; }
+  }
+
+  &__bars {
+    display: grid;
+    gap: 4px;
+    width: 18px;
+
+    span {
+      display: block;
+      height: 1px;
+      background: var(--fg);
+      transition: transform .18s ease, opacity .18s ease;
+    }
+  }
+
+  &__toggle[aria-expanded='true'] &__bars span {
+    &:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+    &:nth-child(2) { opacity: 0; }
+    &:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  }
+}
+
+.site-nav {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+
+  ul { display: flex; gap: 1.5rem; }
+
+  a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--fg-soft);
+    text-decoration: none;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      inset-block-end: 0;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .18s ease;
+    }
+
+    &:hover, &.active { color: var(--fg); }
+    &:hover::after, &.active::after { transform: scaleX(1); }
+  }
+
+  // Mobile drawer
+  @media (max-width: 35.999rem) {
+    flex-basis: 100%;
+    max-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: max-height .25s ease, visibility .25s;
+
+    &[data-open='true'] {
+      max-height: 12rem;
+      visibility: visible;
+    }
+
+    ul {
+      flex-direction: column;
+      gap: 0;
+      padding-block: 0.25rem 0.75rem;
+    }
+
+    li + li { border-block-start: 1px dashed var(--line); }
+
+    a {
+      display: block;
+      padding-block: 0.7rem;
+      &::after { display: none; }
+      &.active { color: var(--accent); }
+    }
+  }
+}

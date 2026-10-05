@@ -1,0 +1,248 @@
+// Shared layout primitives. DESIGN.md §3, §4.4, §4.5.
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline-start: max(var(--gutter), env(safe-area-inset-left));
+  padding-inline-end: max(var(--gutter), env(safe-area-inset-right));
+}
+
+.section { padding-block: clamp(2.25rem, 6vw, 4.5rem); }
+
+.section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25em 0.6em;
+  padding-block-end: 0.75rem;
+  margin-block-end: clamp(1.25rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--line);
+  font-size: var(--step-3);
+
+  &__hash { color: var(--accent); font-weight: 400; }
+  &__ext {
+    margin-inline-start: auto;
+    color: var(--fg-mute);
+    font-size: var(--step--1);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+}
+
+.page-header {
+  padding-block: clamp(2.5rem, 8vw, 5rem) clamp(1.5rem, 4vw, 2.5rem);
+
+  h1 { margin-block: 0.5rem 1rem; }
+
+  &__lede {
+    color: var(--fg-soft);
+    font-size: var(--step-1);
+  }
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5ch;
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--fg-mute);
+
+  a { color: var(--fg-mute); text-decoration-color: var(--line); }
+  a:hover { color: var(--accent); text-decoration-color: var(--accent); }
+  li + li::before { content: '/'; margin-inline-end: 0.5ch; }
+}
+
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4em 1em;
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--fg-mute);
+  letter-spacing: 0.02em;
+}
+
+.prose {
+  max-width: var(--measure);
+  color: var(--fg-soft);
+  line-height: 1.7;
+
+  @media (min-width: 36rem) { font-size: var(--step-1); }
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+
+  > li, .tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.1rem 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--bg-elev);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-soft);
+    line-height: 1.6;
+  }
+}
+
+button.tag {
+  transition: color .18s ease, border-color .18s ease;
+
+  &:hover { color: var(--fg); border-color: var(--fg-mute); }
+  &[aria-pressed='true'] { color: var(--accent); border-color: var(--accent); }
+}
+
+.bullets {
+  display: grid;
+  gap: 0.4rem;
+
+  > li {
+    position: relative;
+    padding-inline-start: 1.25em;
+
+    &::before {
+      content: '›';
+      position: absolute;
+      inset-inline-start: 0;
+      color: var(--accent);
+      font-family: var(--mono);
+    }
+  }
+
+  &--inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-mute);
+  }
+}
+
+.cards {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 48rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: clamp(1.1rem, 3vw, 1.5rem);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg-elev);
+  transition: border-color .18s ease, transform .18s ease;
+
+  &:hover { border-color: var(--accent); transform: translateY(-2px); }
+}
+
+.see-more {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--accent);
+  text-decoration-style: dashed;
+  text-decoration-color: var(--accent);
+
+  &:hover { color: var(--accent-deep); text-decoration-color: var(--accent-deep); }
+}
+
+.more {
+  > summary {
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-soft);
+
+    &::-webkit-details-marker { display: none; }
+    &::before { content: '[+] '; color: var(--accent); }
+  }
+
+  &[open] > summary::before { content: '[−] '; }
+}
+
+.rule {
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+// Buttons are rare: inverted foreground, hover swaps to the accent.
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.55rem 1.1rem;
+  border: 1px solid var(--fg);
+  border-radius: 0;
+  background: var(--fg);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+
+  &:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  &--quiet {
+    background: transparent;
+    color: var(--fg);
+    border-color: var(--line);
+
+    &:hover { background: transparent; color: var(--accent); border-color: var(--accent); }
+  }
+}
+
+// Small accent square, the system's status marker.
+.marker {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  background: var(--accent);
+  flex: none;
+
+  &--done { background: var(--string); }
+}
+
+.field {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: var(--bg-elev);
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--fg);
+  transition: border-color .18s ease;
+
+  &::placeholder { color: var(--fg-mute); }
+  &:hover { border-color: var(--fg-mute); }
+  &:focus-visible { border-color: var(--accent); outline-offset: 1px; }
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}

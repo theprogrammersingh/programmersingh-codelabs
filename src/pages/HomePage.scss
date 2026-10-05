@@ -1,0 +1,31 @@
+.home-list { padding-block-start: 0; }
+
+.home-filters {
+  display: grid;
+  gap: 0.85rem;
+  margin-block-end: 1.5rem;
+
+  @media (min-width: 48rem) {
+    grid-template-columns: minmax(0, 20rem) 1fr;
+    align-items: center;
+  }
+
+  &__tag {
+    // The button is the tag. Drop the list item's own tag chrome.
+    .tag-list > & {
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+  }
+
+  .tag { padding: 0.1rem 0.5rem; }
+}
+
+.home-status {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+  color: var(--fg-mute);
+
+  .see-more { text-decoration: underline dashed; }
+}

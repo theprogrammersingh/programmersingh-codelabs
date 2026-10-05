@@ -1,0 +1,84 @@
+// Design tokens. DESIGN.md §2. Components reference these, never literal values.
+
+:root {
+  color-scheme: dark;
+
+  /* Dark mode, default. Cool blue-black with warm cream foreground. */
+  --bg:           #0d0f14;
+  --bg-elev:      #14171e;
+  --surface:      #181c25;
+  --fg:           #e7e3d6;
+  --fg-soft:      #b9b4a4;
+  --fg-mute:      #6b675c;
+  --line:         #232732;
+  --line-soft:    #1a1d26;
+
+  --accent:       #fbbf24;   /* amber */
+  --accent-deep:  #f59e0b;
+  --link:         #67e8f9;   /* cyan */
+  --link-hover:   #a5f3fc;
+  --string:       #9bd06a;
+  --keyword:      #f472b6;
+  --comment:      #5c6370;
+
+  /* Type scale, mobile first */
+  --step--1: 0.78rem;
+  --step-0:  1rem;
+  --step-1:  1.1rem;
+  --step-2:  1.3rem;
+  --step-3:  1.55rem;
+  --step-4:  2rem;
+  --step-5:  2.5rem;
+
+  /* Space */
+  --measure:    62ch;
+  --gutter:     clamp(1rem, 4.5vw, 2rem);
+  --container:  68rem;
+
+  /* Fonts */
+  --mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Cascadia Code',
+          Consolas, 'Liberation Mono', monospace;
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+
+    --bg:           #f5f5f5;
+    --bg-elev:      #ececec;
+    --surface:      #e3e3e3;
+    --fg:           #4a148c;   /* deep purple, primary text, 13.5:1 AAA */
+    --fg-soft:      #006064;   /* dark cyan, secondary text, 9.8:1 AAA */
+    --fg-mute:      #6b6b6b;
+    --line:         #d6d6d6;
+    --line-soft:    #e5e5e5;
+
+    --accent:       #c2185b;   /* raspberry, 6.5:1 AA */
+    --accent-deep:  #880e4f;
+    --link:         #1565c0;
+    --link-hover:   #0d47a1;
+    --string:       #2e7d32;
+    --keyword:      #ad1457;
+    --comment:      #6b6b6b;
+  }
+}
+
+@media (min-width: 36rem) {
+  :root {
+    --step-0:  1rem;
+    --step-1:  1.18rem;
+    --step-2:  1.45rem;
+    --step-3:  1.85rem;
+    --step-4:  2.4rem;
+    --step-5:  3.2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --step-3:  2rem;
+    --step-4:  2.8rem;
+    --step-5:  4rem;
+  }
+}

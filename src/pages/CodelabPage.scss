@@ -1,0 +1,162 @@
+.codelab {
+  padding-block: clamp(1.5rem, 5vw, 3rem) clamp(2.5rem, 6vw, 4.5rem);
+
+  &__loading {
+    margin-block-start: 1rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-mute);
+  }
+
+  &__title {
+    margin-block: 0.6rem 0.75rem;
+    font-size: var(--step-4);
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    max-width: none;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-mute);
+
+    span:nth-child(2) { color: var(--fg-soft); }
+  }
+
+  // Native <progress>, flattened to a 1px rule that fills with the accent.
+  &__progress {
+    display: block;
+    width: 100%;
+    height: 1px;
+    margin-block: 1.25rem clamp(1.5rem, 4vw, 2.5rem);
+    border: 0;
+    background: var(--line);
+    color: var(--accent);
+    appearance: none;
+
+    &::-webkit-progress-bar { background: var(--line); }
+    &::-webkit-progress-value { background: var(--accent); transition: width .25s ease; }
+    &::-moz-progress-bar { background: var(--accent); }
+  }
+
+  &__body {
+    display: grid;
+    gap: 1.5rem;
+
+    @media (min-width: 64rem) {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 3rem;
+      align-items: start;
+    }
+  }
+
+  &__steps {
+    @media (min-width: 64rem) {
+      position: sticky;
+      top: calc(4.5rem + env(safe-area-inset-top));
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
+    }
+  }
+
+  &__steps-toggle {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    background: var(--bg-elev);
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg);
+
+    @media (min-width: 64rem) { display: none; }
+  }
+
+  &__steps-marker { color: var(--accent); }
+
+  &__step-heading {
+    display: block;
+    font-size: var(--step-3);
+    scroll-margin-top: calc(5rem + env(safe-area-inset-top));
+
+    &:focus { outline: none; }
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: var(--measure);
+    margin-block-start: 2.5rem;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+
+  &__feedback {
+    margin-block-start: 1.25rem;
+    font-family: var(--mono);
+    font-size: var(--step--1);
+    color: var(--fg-mute);
+  }
+}
+
+.step-list {
+  font-family: var(--mono);
+  font-size: var(--step--1);
+
+  @media (max-width: 63.999rem) {
+    display: none;
+    margin-block-start: -1px;
+    padding: 0.25rem 0;
+    border: 1px solid var(--line);
+    border-block-start-style: dashed;
+    background: var(--bg-elev);
+
+    &[data-open='true'] { display: block; }
+  }
+
+  @media (min-width: 64rem) {
+    border-inline-start: 1px solid var(--line);
+  }
+
+  &__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.25ch minmax(0, 1fr) auto;
+    gap: 0.85ch;
+    padding: 0.5rem 0.85rem;
+    color: var(--fg-mute);
+    text-decoration: none;
+    line-height: 1.45;
+    transition: color .18s ease;
+
+    &:hover { color: var(--fg); }
+
+    &[data-state='visited'] { color: var(--fg-soft); }
+
+    &[data-state='current'] {
+      color: var(--fg);
+
+      .step-list__num { color: var(--accent); }
+
+      // Accent square on the rail marks where you are.
+      &::before {
+        content: '';
+        position: absolute;
+        inset-inline-start: -4px;
+        top: 0.95em;
+        width: 7px;
+        height: 7px;
+        background: var(--accent);
+
+        @media (max-width: 63.999rem) { inset-inline-start: 0.3rem; width: 5px; height: 5px; }
+      }
+    }
+  }
+
+  &__min { color: var(--fg-mute); }
+}
