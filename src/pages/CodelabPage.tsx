@@ -39,7 +39,8 @@ export default function CodelabPage() {
 }
 
 function Player({ codelab }: { codelab: Codelab }) {
-  const { id, title, steps } = codelab
+  // JSON cached by an older build has no downloads field.
+  const { id, title, steps, downloads = {} } = codelab
   const step = useCodelabStep(id, steps.length)
   const current = steps[step - 1]
   const isLast = step === steps.length
@@ -118,6 +119,16 @@ function Player({ codelab }: { codelab: Codelab }) {
           <span>
             step {pad(step)} of {pad(steps.length)}
           </span>
+          {downloads.starter && (
+            <a href={downloads.starter} download={`${id}-starter.zip`}>
+              starter.zip
+            </a>
+          )}
+          {downloads.solution && (
+            <a href={downloads.solution} download={`${id}-solution.zip`}>
+              solution.zip
+            </a>
+          )}
         </p>
         <progress className="codelab__progress" max={steps.length} value={step} aria-label="Progress">
           {step} of {steps.length}

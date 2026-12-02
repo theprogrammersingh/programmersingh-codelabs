@@ -42,7 +42,8 @@ export default defineConfig({
             options: { cacheName: 'codelab-data' },
           },
           {
-            urlPattern: ({ url }) => url.pathname.startsWith(`${BASE_PATH}data/`),
+            // Zips change with the codelab, so they always come from the network.
+            urlPattern: ({ url }) => url.pathname.startsWith(`${BASE_PATH}data/`) && !url.pathname.endsWith('.zip'),
             handler: 'CacheFirst',
             options: { cacheName: 'codelab-images', expiration: { maxEntries: 200 } },
           },

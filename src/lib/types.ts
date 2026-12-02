@@ -20,8 +20,15 @@ export interface CodelabStep {
   html: string
 }
 
+/** Public URLs of the zipped starter/ and solution/ folders, when the codelab has them. */
+export interface CodelabDownloads {
+  starter?: string
+  solution?: string
+}
+
 export interface Codelab extends CodelabSummary {
   feedbackLink: string
   environments: string[]
   steps: CodelabStep[]
+  downloads: CodelabDownloads
 }
