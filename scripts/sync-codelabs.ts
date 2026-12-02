@@ -4,6 +4,7 @@
 //
 // Without CODELABS_DIR the repo is cloned (or pulled) into .cache/codelabs.
 // Output goes to public/data/, which is gitignored and rebuilt on every run.
+// Each codelab's starter/ and solution/ folders are zipped to public/data/<id>/.
 
 import { execFileSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
@@ -11,7 +12,7 @@ import { join, resolve } from 'node:path'
 import hljs from 'highlight.js'
 import { Marked, type Token, type Tokens, type TokensList } from 'marked'
 import { BASE_PATH, CODELABS_REPO } from '../site.config.ts'
-import type { Codelab, CodelabStep, CodelabSummary } from '../src/lib/types.ts'
+import type { Codelab, CodelabDownloads, CodelabStep, CodelabSummary } from '../src/lib/types.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
 const OUT_DIR = join(ROOT, 'public', 'data')
@@ -69,7 +70,19 @@ const escapeHtml = (s: string) =>
 
 const isRelative = (href: string) => !/^([a-z]+:|\/|#)/i.test(href)
 
-function createMarked(id: string): Marked {
+const isDownload = (href: string) => isRelative(href) && /\.zip$/i.test(href)
+
+// A relative .zip link points at a zip sync builds next to the codelab's JSON.
+// Returns the href and download attributes, and records the file so main() can
+// warn when nothing was built for it.
+function downloadAttrs(id: string, href: string, referenced: Set<string>): string {
+  const name = href.replace(/^\.\//, '')
+  referenced.add(name)
+  const url = `${BASE_PATH}data/${id}/${name}`
+  return `href="${escapeHtml(url)}" download="${escapeHtml(`${id}-${name}`)}"`
+}
+
+function createMarked(id: string, referenced: Set<string>): Marked {
   const marked = new Marked({ gfm: true })
   marked.use({
     renderer: {
@@ -94,6 +107,7 @@ function createMarked(id: string): Marked {
       link({ href, title, tokens }) {
         const inner = this.parser.parseInline(tokens)
         const titleAttr = title ? ` title="${escapeHtml(title)}"` : ''
+        if (isDownload(href)) return `<a ${downloadAttrs(id, href, referenced)}${titleAttr}>${inner}</a>`
         const external = /^https?:/i.test(href) ? ' target="_blank" rel="noopener"' : ''
         return `<a href="${escapeHtml(href)}"${titleAttr}${external}>${inner}</a>`
       },
@@ -108,6 +122,9 @@ function createMarked(id: string): Marked {
             '<aside class="callout callout--negative"><span class="callout__label">watch out</span>',
           )
           .replace(/<a href="(https?:[^"]+)">/g, '<a href="$1" target="_blank" rel="noopener">')
+          .replace(/<a href="([^"]+)">/g, (tag, href: string) =>
+            isDownload(href) ? `<a ${downloadAttrs(id, href, referenced)}>` : tag,
+          )
       },
     },
   })
@@ -115,15 +132,45 @@ function createMarked(id: string): Marked {
 }
 
 // claat download buttons wrap a markdown link in raw HTML, which marked leaves unparsed.
-const transformButtons = (md: string) =>
+const transformButtons = (md: string, id: string, referenced: Set<string>) =>
   md.replace(
     /<button>\s*\[([^\]]+)\]\(([^)\s]+)\)\s*<\/button>/g,
-    (_, label: string, url: string) => `<a class="btn" href="${escapeHtml(url)}">${escapeHtml(label)}</a>`,
+    (_, label: string, url: string) => {
+      const attrs = isDownload(url) ? downloadAttrs(id, url, referenced) : `href="${escapeHtml(url)}"`
+      return `<a class="btn" ${attrs}>${escapeHtml(label)}</a>`
+    },
   )
+
+const DOWNLOAD_KINDS = ['starter', 'solution'] as const
+
+// Zips <folder>/<kind>/ to public/data/<folder>/<kind>.zip. git archive takes only
+// tracked files, so a local node_modules or .DS_Store never ends up in the zip.
+function buildZip(sourceDir: string, folder: string, kind: (typeof DOWNLOAD_KINDS)[number]): boolean {
+  if (!existsSync(join(sourceDir, folder, kind))) return false
+  const outDir = join(OUT_DIR, folder)
+  mkdirSync(outDir, { recursive: true })
+  try {
+    git(
+      [
+        'archive',
+        '--format=zip',
+        `--prefix=${folder}-${kind}/`,
+        '-o',
+        join(outDir, `${kind}.zip`),
+        `HEAD:./${folder}/${kind}`,
+      ],
+      sourceDir,
+    )
+    return true
+  } catch {
+    warn(`${folder}: could not zip ${kind}/ (it must be committed in a git checkout)`)
+    return false
+  }
+}
 
 const plainText = (inline: string) => inline.replace(/`([^`]*)`/g, '$1').replace(/[*_]/g, '')
 
-function parseCodelab(folder: string, sourceDir: string): Codelab | null {
+function parseCodelab(folder: string, sourceDir: string, referenced: Set<string>): Codelab | null {
   const file = join(sourceDir, folder, `${folder}.md`)
   const { meta, body } = parseMetadata(readFileSync(file, 'utf8'))
 
@@ -131,8 +178,8 @@ function parseCodelab(folder: string, sourceDir: string): Codelab | null {
   if (id !== folder) throw new Error(`${folder}: id "${id}" does not match the folder name`)
   if (meta.status?.toLowerCase() === 'hidden') return null
 
-  const marked = createMarked(id)
-  const tokens = marked.lexer(transformButtons(body))
+  const marked = createMarked(id, referenced)
+  const tokens = marked.lexer(transformButtons(body, id, referenced))
 
   let title = ''
   const steps: CodelabStep[] = []
@@ -198,6 +245,7 @@ function parseCodelab(folder: string, sourceDir: string): Codelab | null {
     totalMinutes: steps.reduce((sum, s) => sum + s.minutes, 0),
     stepCount: steps.length,
     steps,
+    downloads: {},
   }
 }
 
@@ -215,16 +263,31 @@ function main() {
 
   const index: CodelabSummary[] = []
   for (const folder of folders) {
-    const codelab = parseCodelab(folder, sourceDir)
+    const referenced = new Set<string>()
+    const codelab = parseCodelab(folder, sourceDir, referenced)
     if (!codelab) continue
 
-    writeFileSync(join(OUT_DIR, `${codelab.id}.json`), JSON.stringify(codelab))
     const imgDir = join(sourceDir, folder, 'img')
     if (existsSync(imgDir)) cpSync(imgDir, join(OUT_DIR, codelab.id, 'img'), { recursive: true })
 
-    const { steps: _steps, feedbackLink: _f, environments: _e, ...summary } = codelab
+    const downloads: CodelabDownloads = {}
+    for (const kind of DOWNLOAD_KINDS) {
+      if (buildZip(sourceDir, folder, kind)) downloads[kind] = `${BASE_PATH}data/${codelab.id}/${kind}.zip`
+    }
+    for (const name of referenced) {
+      if (!DOWNLOAD_KINDS.some((kind) => name === `${kind}.zip` && downloads[kind])) {
+        warn(`${codelab.id}: links to ${name}, but no such zip was built`)
+      }
+    }
+    codelab.downloads = downloads
+    writeFileSync(join(OUT_DIR, `${codelab.id}.json`), JSON.stringify(codelab))
+
+    const { steps: _steps, feedbackLink: _f, environments: _e, downloads: _d, ...summary } = codelab
     index.push(summary)
-    console.log(`sync  ${codelab.id}: ${codelab.stepCount} steps, ${codelab.totalMinutes} min`)
+    const zips = Object.keys(downloads).map((kind) => `${kind}.zip`)
+    console.log(
+      `sync  ${codelab.id}: ${codelab.stepCount} steps, ${codelab.totalMinutes} min${zips.length ? `, ${zips.join(', ')}` : ''}`,
+    )
   }
 
   index.sort((a, b) => b.updated.localeCompare(a.updated))

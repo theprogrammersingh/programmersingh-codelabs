@@ -26,6 +26,7 @@ The codelabs repo only holds claat markdown (`<id>/<id>.md`). `scripts/sync-code
 - markdown is rendered to HTML with code already highlighted, so the browser never ships a markdown parser
 - `<aside class="positive|negative">` become tip and warning callouts, `<button>[label](url)</button>` becomes a download button
 - `img/` is copied next to the JSON
+- `starter/` and `solution/` are zipped to `data/<id>/starter.zip` and `data/<id>/solution.zip` with `git archive`, so only committed files go in. Link to them with a relative path, for example `<button>[Download starter code](starter.zip)</button>`. The codelab header also links to whichever zips exist
 - a codelab with `status: Hidden` is skipped
 
 Output lands in `public/data/` (gitignored). `scripts/postbuild.ts` then writes `dist/<id>/index.html` for each codelab so deep links return 200 on Pages, plus a `404.html` fallback.
